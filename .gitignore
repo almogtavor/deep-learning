@@ -151,6 +151,9 @@ activemq-data/
 .env
 .envrc
 .venv
+
+# Project data (downloaded datasets, cached subsets)
+ex1/data/
 env/
 venv/
 ENV/
