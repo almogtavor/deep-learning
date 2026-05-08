@@ -1,12 +1,3 @@
-"""Part 1 - Setup and Baseline.
-
-Downloads CIFAR-10, subsamples 10% (5000 train / 1000 test), normalizes to
-[0,1], and trains linear and RBF SVM baselines.
-
-Tries the official Toronto URL first; falls back to the HuggingFace
-parquet mirror (uoft-cs/cifar10) when Toronto is unavailable.
-"""
-
 import io
 import pickle
 import tarfile

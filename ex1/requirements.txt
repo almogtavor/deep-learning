@@ -2,3 +2,5 @@ numpy
 scikit-learn
 pyarrow
 pillow
+torch
+matplotlib
