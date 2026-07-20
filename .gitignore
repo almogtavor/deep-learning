@@ -154,6 +154,7 @@ activemq-data/
 
 # Project data (downloaded datasets, cached subsets)
 ex1/data/
+ex3/data/
 env/
 venv/
 ENV/

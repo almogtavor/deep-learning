@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{hyperref}
+
+\title{Part 3: Sequence Models}
+
+\begin{document}
+
+\section{In-context linear regression (3.1)}
+
+\paragraph{Setup.}
+Each example samples a weight vector $\mathbf{w}^\ast\sim\mathcal{N}(0,I_d)$, $d=5$. We draw $m$
+demonstrations $(\mathbf{u}_i,v_i)$ with $\mathbf{u}_i\sim\mathcal{N}(0,I_d)$ and
+$v_i=(\mathbf{w}^\ast)^\top\mathbf{u}_i$, append a query $\mathbf{u}_{m+1}$, and predict $v_{m+1}$ under
+MSE. The input is one sequence of continuous vectors: each demonstration is a token
+$[\mathbf{u}_i,v_i]\in\mathbb{R}^{d+1}$, the query is the final token $[\mathbf{u}_{m+1},0]$ with the
+answer masked. Since $\mathbf{w}^\ast$ changes every example, the query can only be predicted by
+recovering $\mathbf{w}^\ast$ from the demonstrations. The model is a causal transformer
+($d_{\text{model}}=64$, $4$ heads, $3$ layers) with a linear readout on the query token, trained with
+AdamW ($4000$ steps, batch $64$); $m$ is drawn uniformly from $1..20$ per step.
+
+\paragraph{Baseline.}
+For each query we fit OLS on its demonstrations (min-norm solution when $m<d$) and evaluate on the query.
+We also report the predict-zero MSE, equal to $\mathrm{Var}(v)\approx5$.
+
+\paragraph{Results.}
+The transformer's query MSE falls from $4.6$ at $m=1$ to $0.12$ at $m=20$ (Table~\ref{tab:icl},
+Figure~\ref{fig:icl}): more demonstrations give lower error. The task is noiseless with $d=5$, so OLS is
+exact once $m\ge d$, and the transformer tracks it without reaching it. Trained only up to $m=20$, its MSE
+rises past that point ($0.12$ at $m=20$, $0.29$ at $m=40$).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rccc}
+\toprule
+$m$ & Transformer MSE & OLS MSE & $\mathrm{Var}(v)$ \\
+\midrule
+1  & 4.61 & 4.10 & 5.00 \\
+3  & 2.92 & 2.01 & 4.87 \\
+5  & 1.83 & 0.00 & 5.11 \\
+8  & 0.70 & 0.00 & 5.12 \\
+12 & 0.31 & 0.00 & 4.99 \\
+20 & 0.12 & 0.00 & 5.37 \\
+40 & 0.29 & 0.00 & 4.87 \\
+\bottomrule
+\end{tabular}
+\caption{Test MSE on the query vs number of demonstrations $m$.}
+\label{tab:icl}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{outputs/icl_mse_vs_m.png}
+\caption{Test MSE on the query vs $m$; the transformer approaches OLS.}
+\label{fig:icl}
+\end{figure}
+
+\section{SSM length extrapolation (3.2)}
+
+\paragraph{Setup.}
+The teacher is a fixed random stable linear SSM
+\[
+\mathbf{s}_{t+1}=A^\ast\mathbf{s}_t+Bx_t,\qquad y_t=C^\ast\mathbf{s}_t,
+\]
+with $x_t\sim\mathcal{N}(0,1)$ i.i.d., $d^\ast=4$, $B\in\mathbb{R}^{d^\ast\times1}$,
+$C^\ast\in\mathbb{R}^{1\times d^\ast}$. We scale $A^\ast$ to $\|A^\ast\|_F=0.95\le1$, giving spectral
+radius below $1$ (measured $\approx0.50$). The student is a linear SSM of the same form with state
+$d_{\text{student}}=16$ ($>d^\ast$ and $>H$), kept stable by contracting its Frobenius norm below $1$. We
+train on length $H=12$, predicting $y_t$ from $x_1,\dots,x_t$ for all $t\in[H]$ under MSE (AdamW, $3000$
+steps), then measure test MSE on $y_{H+1},\dots,y_{H'}$ for $H'>H$.
+
+\paragraph{Results.}
+Trained on length $12$, the student's error on positions up to length $64$ stays within $\sim2\times$ of
+the training-length error and does not grow with $H'$ (Table~\ref{tab:ssm}, Figure~\ref{fig:ssm}). A
+stable recurrence keeps its hidden state bounded, so the recovered dynamics stay accurate at any horizon.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rcc}
+\toprule
+$H'$ & MSE (all) & MSE (positions $>H$) \\
+\midrule
+12 & $3\times10^{-6}$ & $3\times10^{-6}$ \\
+16 & $4\times10^{-6}$ & $7\times10^{-6}$ \\
+24 & $5\times10^{-6}$ & $7\times10^{-6}$ \\
+32 & $5\times10^{-6}$ & $7\times10^{-6}$ \\
+48 & $6\times10^{-6}$ & $7\times10^{-6}$ \\
+64 & $6\times10^{-6}$ & $7\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\caption{Test MSE vs evaluation length $H'$ (train length $H=12$).}
+\label{tab:ssm}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{outputs/ssm_mse_vs_length.png}
+\caption{Test MSE vs sequence length.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}
+\includegraphics[width=\textwidth]{outputs/ssm_per_position.png}
+\caption{Per-position error.}
+\end{subfigure}
+\caption{Error stays flat past the training length $H=12$.}
+\label{fig:ssm}
+\end{figure}
+
+\end{document}

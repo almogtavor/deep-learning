@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Xd}{X^\top\!\left(XX^\top\right)^{-1}\!X}
+
+\begin{document}
+
+\section*{Linear Regression}
+
+Throughout, $X\in\R^{m,d}$ with $d>m$ and $\operatorname{rank}(X)=m$,
+$w^\ast:=X^\top(XX^\top)^{-1}y$, and $w\sim\mathcal{N}(0,\sigma^2I_d)$ with $\sigma>0$. Write
+\[
+M:=\Xd,\qquad P:=I_d-M,\qquad \Sigma:=\sigma^2P .
+\]
+
+\paragraph{Preliminary: $XX^\top$ is invertible.}
+Since $\operatorname{rank}(X)=m$ and $X$ has $m$ rows, $X$ has full row rank, so $X^\top$ has full column
+rank and $\operatorname{Ker}(X^\top)=\{0\}$. Let $v\in\R^m$ with $XX^\top v=0$. Then
+\[
+0=v^\top XX^\top v=(X^\top v)^\top(X^\top v)=\|X^\top v\|^2 ,
+\]
+so $X^\top v=0$, hence $v=0$. Thus $XX^\top\in\R^{m,m}$ has trivial kernel and is invertible, so $M$, $P$
+and $\Sigma$ are well defined.
+
+We record two identities used repeatedly:
+\begin{equation}\label{eq:XM}
+XM=X\,X^\top(XX^\top)^{-1}X=\big(XX^\top\big)(XX^\top)^{-1}X=I_mX=X ,
+\end{equation}
+\begin{equation}\label{eq:MXt}
+MX^\top=X^\top(XX^\top)^{-1}XX^\top=X^\top(XX^\top)^{-1}\big(XX^\top\big)=X^\top I_m=X^\top .
+\end{equation}
+
+\subsection*{Question 1}
+
+The matrix $X$ has full row rank, so the quoted conditioning fact applies with $A:=X$ and $b:=y$. It gives
+\[
+w\mid Xw=y\ \sim\ \mathcal{N}(\mu,\Sigma_X),\qquad
+\mu=X^\top\!\left(XX^\top\right)^{-1}y,\qquad
+\Sigma_X=\sigma^2\!\left(I_d-\Xd\right).
+\]
+By the definitions of $w^\ast$ and of $M,P,\Sigma$,
+\[
+\mu=X^\top(XX^\top)^{-1}y=w^\ast ,\qquad
+\Sigma_X=\sigma^2\!\left(I_d-M\right)=\sigma^2P=\Sigma .
+\]
+So $w\mid Xw=y\sim\mathcal{N}(w^\ast,\Sigma)$.
+
+The vector $w^\ast$ is deterministic, so $e=w-w^\ast$ is the affine map $u\mapsto I_du+(-w^\ast)$ applied
+to $w$. For $u\sim\mathcal{N}(\mu,\Sigma)$ and constants $A,b$ one has
+$Au+b\sim\mathcal{N}(A\mu+b,\,A\Sigma A^\top)$; with $A=I_d$ and $b=-w^\ast$,
+\[
+e\mid Xw=y\ \sim\ \mathcal{N}\big(I_dw^\ast-w^\ast,\ I_d\Sigma I_d^\top\big)
+=\mathcal{N}(0,\Sigma) .
+\]
+
+\subsection*{Question 2}
+
+\paragraph{Symmetry.}
+Transposing a product reverses the order, so
+\[
+M^\top=\Big(X^\top(XX^\top)^{-1}X\Big)^\top
+=X^\top\Big((XX^\top)^{-1}\Big)^\top\big(X^\top\big)^\top
+=X^\top\Big((XX^\top)^{-1}\Big)^\top X .
+\]
+Using $(A^{-1})^\top=(A^\top)^{-1}$ and $(XX^\top)^\top=(X^\top)^\top X^\top=XX^\top$,
+\[
+\Big((XX^\top)^{-1}\Big)^\top=\Big((XX^\top)^\top\Big)^{-1}=(XX^\top)^{-1} .
+\]
+Substituting back, $M^\top=X^\top(XX^\top)^{-1}X=M$. Hence
+\[
+P^\top=(I_d-M)^\top=I_d^\top-M^\top=I_d-M=P ,
+\qquad
+\frac{1}{\sigma^2}\Sigma^\top=\frac{1}{\sigma^2}\big(\sigma^2P\big)^\top=P^\top=P=\frac{1}{\sigma^2}\Sigma .
+\]
+
+\paragraph{Idempotence.}
+Grouping the two inner factors and using \eqref{eq:MXt},
+\[
+M^2=\Big(X^\top(XX^\top)^{-1}X\Big)\Big(X^\top(XX^\top)^{-1}X\Big)
+\\
+\\
+=X^\top(XX^\top)^{-1}\underbrace{\big(XX^\top\big)(XX^\top)^{-1}}_{=I_m}X
+=X^\top(XX^\top)^{-1}X=M .
+\]
+Therefore
+\[
+P^2=(I_d-M)(I_d-M)=I_dI_d-I_dM-MI_d+M^2=I_d-M-M+M=I_d-M=P ,
+\]
+and consequently
+\[
+\left(\frac{1}{\sigma^2}\Sigma\right)^{\!2}=\left(\frac{1}{\sigma^2}\,\sigma^2P\right)^{\!2}=P^2=P
+=\frac{1}{\sigma^2}\Sigma .
+\]
+Being symmetric and idempotent, $\tfrac{1}{\sigma^2}\Sigma$ is an orthogonal projector.
+
+\paragraph{Rank.}
+We prove $\operatorname{Im}(P)=\operatorname{Ker}(X)$.
+
+$(\supseteq)$ Let $v\in\operatorname{Ker}(X)$, i.e.\ $Xv=0$. Then
+\[
+Pv=(I_d-M)v=v-X^\top(XX^\top)^{-1}Xv=v-X^\top(XX^\top)^{-1}\big(Xv\big)
+=v-X^\top(XX^\top)^{-1}\cdot 0=v .
+\]
+So $v=Pv\in\operatorname{Im}(P)$.
+
+$(\subseteq)$ Let $u\in\operatorname{Im}(P)$, say $u=Pv$ for some $v\in\R^d$. Using \eqref{eq:XM},
+\[
+Xu=XPv=X(I_d-M)v=\big(X-XM\big)v=(X-X)v=0 ,
+\]
+so $u\in\operatorname{Ker}(X)$.
+
+Hence $\operatorname{Im}(P)=\operatorname{Ker}(X)$, and by rank--nullity applied to $X$,
+\[
+\operatorname{rank}(P)=\dim\operatorname{Im}(P)=\dim\operatorname{Ker}(X)=d-\operatorname{rank}(X)=d-m .
+\]
+As a check, using $\operatorname{tr}(AB)=\operatorname{tr}(BA)$,
+\[
+\operatorname{tr}(M)=\operatorname{tr}\!\Big(X^\top(XX^\top)^{-1}X\Big)
+=\operatorname{tr}\!\Big((XX^\top)^{-1}XX^\top\Big)=\operatorname{tr}(I_m)=m ,
+\]
+so $\operatorname{tr}(P)=\operatorname{tr}(I_d)-\operatorname{tr}(M)=d-m$, which agrees since the rank of a
+projector equals its trace. Finally $\Sigma=\sigma^2P$ with $\sigma^2\neq0$, and multiplying by a nonzero
+scalar preserves rank, so $\operatorname{rank}(\Sigma)=\operatorname{rank}(P)=d-m$.
+
+\subsection*{Question 3}
+
+Let $z\sim\mathcal{N}(0,I_d)$ and set $g:=\sigma Pz$. As a linear image of a Gaussian, $g$ is Gaussian with
+\[
+\mathbb{E}[g]=\sigma P\,\mathbb{E}[z]=\sigma P\cdot0=0 ,
+\]
+\[
+\operatorname{Cov}(g)=(\sigma P)\operatorname{Cov}(z)(\sigma P)^\top
+=\sigma^2P\,I_d\,P^\top
+=\sigma^2PP^\top
+\overset{P^\top=P}{=}\sigma^2P^2
+\overset{P^2=P}{=}\sigma^2P=\Sigma ,
+\]
+using the symmetry and idempotence established in Question 2. Hence $g\sim\mathcal{N}(0,\Sigma)$, which by
+Question 1 is exactly the conditional law of $e$, so $e\mid Xw=y\ \overset{d}{=}\ \sigma Pz$.
+
+Applying the continuous map $x\mapsto\|x\|^2/\sigma^2$ to both sides and expanding,
+\[
+\|\sigma Pz\|^2=(\sigma Pz)^\top(\sigma Pz)=\sigma^2(Pz)^\top(Pz)=\sigma^2\|Pz\|^2
+\quad\Longrightarrow\quad
+\frac{\|\sigma Pz\|^2}{\sigma^2}=\frac{\sigma^2\|Pz\|^2}{\sigma^2}=\|Pz\|^2 ,
+\]
+so that
+\[
+\frac{\|e\|^2}{\sigma^2}\ \Big|\ Xw=y\ \overset{d}{=}\ \|Pz\|^2 .
+\]
+By Question 2, $P$ is an orthogonal projector of rank $d-m$, so the quoted fact gives
+$\|Pz\|^2\sim\chi^2_{d-m}$. Therefore
+\[
+\frac{\|e\|^2}{\sigma^2}\ \Big|\ Xw=y\ \sim\ \chi^2_{d-m} .
+\]
+
+\subsection*{Question 4}
+
+Let $\epsilon,\delta>0$ and put $r:=d-m$. Since $d>m$ are integers, $r\ge1$, so $\chi^2_r$ is defined and
+the hint applies.
+
+Both $\|e\|$ and $\epsilon$ are non-negative and $t\mapsto t^2$ is strictly increasing on $[0,\infty)$, so
+$\|e\|\le\epsilon\iff\|e\|^2\le\epsilon^2$. Dividing by $\sigma^2>0$ preserves the inequality, so
+$\|e\|^2\le\epsilon^2\iff\|e\|^2/\sigma^2\le\epsilon^2/\sigma^2$. These are the same event, hence for any
+$\sigma>0$, using Question 3,
+\[
+\Pr\big(\|w-w^\ast\|\le\epsilon\ \big|\ Xw=y\big)
+=\Pr\!\left(\frac{\|e\|^2}{\sigma^2}\le\frac{\epsilon^2}{\sigma^2}\ \Big|\ Xw=y\right)
+=\Pr\!\left(\chi^2_r\le\frac{\epsilon^2}{\sigma^2}\right).
+\]
+By the hint $\lim_{t\to\infty}\Pr(\chi^2_r\le t)=1$, so by the definition of the limit (with tolerance
+$\delta$) there exists $T>0$ such that $\Pr(\chi^2_r\le T)\ge1-\delta$. Choose
+\[
+\sigma:=\frac{\epsilon}{\sqrt{T}}>0
+\quad\Longrightarrow\quad
+\sigma^2=\frac{\epsilon^2}{T}
+\quad\Longrightarrow\quad
+\frac{\epsilon^2}{\sigma^2}=\frac{\epsilon^2 T}{\epsilon^2}=T .
+\]
+With this $\sigma$,
+\[
+\Pr\big(\|w-w^\ast\|\le\epsilon\ \big|\ Xw=y\big)=\Pr\big(\chi^2_r\le T\big)\ge1-\delta .
+\]
+As $w^\ast$ is the minimal norm solution, sampling from the prior and keeping only those $w$ that fit the
+data concentrates arbitrarily close to it for small enough $\sigma$. Guess \& Check thus shares the bias
+towards minimal norm shown in class for iterative algorithms.
+
+\end{document}
